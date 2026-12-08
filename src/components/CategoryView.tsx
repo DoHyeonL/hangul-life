@@ -75,8 +75,8 @@ export function CategoryView({ id }: { id: string }) {
       {/* 그림: 화면 위를 가로 끝까지 가득 채워요 */}
       <section className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/img/cat/${id}@2x.webp`} srcSet={`/img/cat/${id}.webp 640w, /img/cat/${id}@2x.webp 1254w`} sizes="100vw" alt={`${topic.name} 그림`} fetchPriority="high" className="block aspect-square max-h-[56dvh] w-full object-cover object-top" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#f3f9ff]" />
+          <img src={`/img/cat/${id}@2x.webp`} srcSet={`/img/cat/${id}.webp 640w, /img/cat/${id}@2x.webp 1254w`} sizes="100vw" alt={`${topic.name} 그림`} fetchPriority="high" className="block aspect-square w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-transparent to-[#f3f9ff]" />
           <div className="absolute inset-x-0 top-0 mx-auto flex max-w-[820px] items-center justify-between px-6 pt-6 sm:px-10">
             <Link href="/topics" aria-label="카테고리로 돌아가기" className="round-btn">
               <ChevronLeft size={30} strokeWidth={2.8} />
@@ -125,7 +125,7 @@ export function CategoryView({ id }: { id: string }) {
                   const r = (jitter(i) - 0.5) * 8;
                   const lift = (jitter(i + 90) - 0.5) * 12;
                   return (
-                    <li key={w.ko} style={{ transform: `translateY(${lift}px) rotate(${r}deg)` }}>
+                    <li key={w.ko} style={{ transform: `translateY(${lift.toFixed(2)}px) rotate(${r.toFixed(2)}deg)` }}>
                       <span className="word-chip whitespace-nowrap font-jua" style={{ fontSize: fs, "--c": topic.color } as React.CSSProperties}>
                         {w.ko}
                       </span>
