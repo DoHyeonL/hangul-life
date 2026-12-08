@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import { TracingTitle } from "./TracingTitle";
+import { TOPICS } from "@/data/topics";
+import { usePreloadImages } from "@/lib/preload";
+
+// 시작하기 다음 화면(카테고리 목록)의 그림 8장
+const TILES = TOPICS.map((t) => `/img/cat/${t.id}.webp`);
 
 // 해 둘레 반짝이 (각도, 크기, 깜박임 시작)
 const EXTRA_CLOUDS = [
@@ -13,6 +18,7 @@ const EXTRA_CLOUDS = [
 
 // 태블릿 세로 화면 기준 홈. 배경 그림(home.webp, 2:3)의 가운데 빈 하늘에 제목과 시작 버튼을 얹어요.
 export function HomeView() {
+  usePreloadImages(TILES);
   return (
     <main className="min-h-dvh bg-[#5ab0ee]">
       <div className="relative mx-auto h-dvh w-full max-w-[75dvh] overflow-hidden">

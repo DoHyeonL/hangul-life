@@ -4,6 +4,10 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { TOPICS } from "@/data/topics";
 import { sfx } from "@/lib/audio";
+import { usePreloadImages } from "@/lib/preload";
+
+// 카테고리 화면의 큰 그림 (태블릿 너비에서는 늘 큰 파일을 골라요)
+const BIG = TOPICS.map((t) => `/img/cat/${t.id}@2x.webp`);
 
 // 카드마다 다른 기울기와 테이프 각도 (스크랩북처럼 손으로 붙인 느낌)
 const LOOK = [
@@ -18,6 +22,7 @@ const LOOK = [
 ];
 
 export function TopicsView() {
+  usePreloadImages(BIG);
   return (
     <main className="topics-bg relative min-h-dvh overflow-hidden">
       {/* 하늘에 떠가는 구름 */}
