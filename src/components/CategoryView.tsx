@@ -67,23 +67,23 @@ export function CategoryView({ id }: { id: string }) {
   });
   const widths = chips.map((c) => chipWidth(c.w.ko, c.fs));
   const total = widths.reduce((a, b) => a + b, 0);
-  const rowsN = boxW ? Math.max(1, Math.ceil(total / (boxW * 0.9))) : 6;
+  const rowsN = boxW ? Math.max(1, Math.ceil(total / (boxW * 0.8))) : 6;
   const rows = balance(chips, widths, rowsN);
 
   return (
     <main className="min-h-dvh bg-[#f3f9ff]">
-      <div className="mx-auto max-w-[820px]">
-        {/* 그림: 화면 위를 가득 채워요 */}
-        <section className="relative">
+      {/* 그림: 화면 위를 가로 끝까지 가득 채워요 */}
+      <section className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/img/cat/${id}@2x.webp`} srcSet={`/img/cat/${id}.webp 640w, /img/cat/${id}@2x.webp 1254w`} sizes="(max-width: 820px) 100vw, 820px" alt={`${topic.name} 그림`} fetchPriority="high" className="block aspect-square max-h-[56dvh] w-full object-cover" />
+          <img src={`/img/cat/${id}@2x.webp`} srcSet={`/img/cat/${id}.webp 640w, /img/cat/${id}@2x.webp 1254w`} sizes="100vw" alt={`${topic.name} 그림`} fetchPriority="high" className="block aspect-square max-h-[56dvh] w-full object-cover object-top" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#f3f9ff]" />
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 pt-6 sm:px-10">
+          <div className="absolute inset-x-0 top-0 mx-auto flex max-w-[820px] items-center justify-between px-6 pt-6 sm:px-10">
             <Link href="/topics" aria-label="카테고리로 돌아가기" className="round-btn">
               <ChevronLeft size={30} strokeWidth={2.8} />
             </Link>
           </div>
-        </section>
+      </section>
+      <div className="mx-auto max-w-[820px]">
 
         <div className="px-6 sm:px-10">
           <div className="mt-4 text-center">
@@ -120,13 +120,13 @@ export function CategoryView({ id }: { id: string }) {
         <div className="memo-sheet">
           <div ref={boxRef} className="mx-auto w-full max-w-[1100px] space-y-7">
             {rows.map((row, ri) => (
-              <ul key={ri} className="flex items-center justify-center gap-x-4">
+              <ul key={ri} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-6">
                 {row.map(({ w, i, fs }) => {
                   const r = (jitter(i) - 0.5) * 8;
                   const lift = (jitter(i + 90) - 0.5) * 12;
                   return (
                     <li key={w.ko} style={{ transform: `translateY(${lift}px) rotate(${r}deg)` }}>
-                      <span className="word-chip font-jua" style={{ fontSize: fs, "--c": topic.color } as React.CSSProperties}>
+                      <span className="word-chip whitespace-nowrap font-jua" style={{ fontSize: fs, "--c": topic.color } as React.CSSProperties}>
                         {w.ko}
                       </span>
                     </li>
