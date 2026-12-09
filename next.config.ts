@@ -52,6 +52,10 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // next/image를 쓰지 않으니 그림 변환 기능을 꺼서, 남이 이 기능으로 서버 사용량을 늘리지 못하게 해요
   images: { unoptimized: true },
+  // 예전 장소 목록 주소는 이제 홈에 합쳐졌어요. 저장해 둔 주소로 들어와도 홈으로 보내요
+  async redirects() {
+    return [{ source: "/topics", destination: "/", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

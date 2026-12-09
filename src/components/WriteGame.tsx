@@ -392,7 +392,7 @@ export function WriteGame({ id }: { id: string }) {
         </div>
       </div>
 
-      {/* 일시정지: 슈팅 게임과 같은 창 */}
+      {/* 일시정지: 단어 맞추기 게임과 같은 창 */}
       {paused && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-white/60 px-4 backdrop-blur-sm">
           <div className="pop-in w-full max-w-[460px] rounded-3xl border-4 border-amber-200 bg-white px-7 py-9 text-center shadow-xl">
