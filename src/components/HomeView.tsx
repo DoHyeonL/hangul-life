@@ -1,7 +1,7 @@
 "use client";
 
 import { HomeTitle } from "./HomeTitle";
-import { TopicGrid } from "./TopicsView";
+import { TopicGrid } from "./TopicGrid";
 import { TOPICS } from "@/data/topics";
 import { usePreloadImages } from "@/lib/preload";
 
@@ -69,7 +69,7 @@ export function HomeView() {
       <div className="relative flex min-h-dvh flex-col items-center justify-center py-[5dvh]">
         <div className="flex flex-col items-center [container-type:inline-size]" style={{ width: "min(calc(100vw - 2 * max(32px, 4vw)), calc((100dvh - 10dvh) * 0.86))" }}>
           <HomeTitle />
-          <TopicGrid compact className="mt-[10cqw] w-full" />
+          <TopicGrid className="mt-[10cqw] w-full" />
         </div>
       </div>
     </main>

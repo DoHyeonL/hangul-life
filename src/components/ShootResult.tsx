@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import type { Word } from "@/data/words";
 import { Star, useCountUp } from "./WriteResult";
 
-// 슈팅 게임 결과: 쓰기 게임 결과와 같은 구성 (별 → 제목 → 숫자 세 칸 → 다시 볼 낱말 → 버튼)
+// 단어 맞추기 게임 결과: 한글 바르게 쓰기 결과와 같은 구성 (별 → 제목 → 숫자 세 칸 → 다시 볼 낱말 → 버튼)
 export function ShootResult({
   id,
   title,

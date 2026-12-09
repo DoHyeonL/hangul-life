@@ -98,14 +98,7 @@ html[lang="zh"] .font-jua {
 @media (prefers-reduced-motion: reduce) { .drift{ animation: none; }
 }
 
-/* 홈: 3D 그림체에 맞춘 장난감 같은 제목과 버튼 */
-.home-title {
-  color: #fff;
-  -webkit-text-stroke: 0.1em #ea6a0c;
-  paint-order: stroke fill;
-  text-shadow: 0 0.07em 0 #c2410c, 0 0.16em 0.22em rgb(30 64 120 / 0.35);
-  letter-spacing: 0.01em;
-}
+/* 장난감 같은 버튼 (카테고리 화면의 활동 버튼, 결과 화면 버튼) */
 .btn-toy {
   display: inline-flex;
   align-items: center;
@@ -161,9 +154,6 @@ html[lang="zh"] .font-jua {
 }
 
 /* 카테고리 화면 */
-.topics-bg {
-  background: linear-gradient(180deg, #5ab0ee 0%, #8fcaf5 22%, #d6eefc 48%, #eef8ff 70%, #e6f6dc 100%);
-}
 .round-btn {
   display: flex;
   height: 56px;
