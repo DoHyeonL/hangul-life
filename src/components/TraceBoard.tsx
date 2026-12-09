@@ -23,10 +23,15 @@ type Props = {
   onMistake?: () => void;
   // 낱말 전체를 한 칸에 늘어놓을 때: 지금 쓰는 글자만 true
   active?: boolean;
-  // 점 번호 보이기 (끄면 점만 보여요)
-  numbers?: boolean;
   ref?: Ref<TraceHandle>;
 };
+
+// 잉크색을 흰색과 섞어 옅게 만들어요 (t: 흰색 비율 0~1)
+function mix(hex: string, t: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.round(v + (255 - v) * t);
+  return `rgb(${ch(n >> 16)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
+}
 
 function pathOf(ctx: CanvasRenderingContext2D, pts: Pt[]) {
   ctx.beginPath();
@@ -34,11 +39,11 @@ function pathOf(ctx: CanvasRenderingContext2D, pts: Pt[]) {
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
 }
 
-export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, active = true, numbers = true, ref }: Props) {
+export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, active = true, ref }: Props) {
   const strokes = useMemo(() => syllableStrokes(char), [char]);
   const guides = useMemo(() => strokes.map(buildGuide), [strokes]);
 
-  // 화면에 찍을 점: 모든 획의 점을 한꺼번에, 글자 안에서 1번부터 이어서 번호를 매겨요 (원본 HTML 방식)
+  // 화면에 찍을 점: 모든 획의 점을 한꺼번에 찍어요
   const dots = useMemo(() => {
     const out: { p: Pt; stroke: number; cp: number; label: number; hidden: boolean; under: { stroke: number; d: number }[] }[] = [];
     let n = 1;
@@ -70,7 +75,6 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
     color: ink,
     width: inkWidth,
     active,
-    numbers,
   });
   const cb = useRef({ onDone, onStroke, onMistake });
   useEffect(() => {
@@ -91,8 +95,7 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
   useEffect(() => reset(), [char]);
   useEffect(() => {
     st.current.active = active;
-    st.current.numbers = numbers;
-  }, [active, numbers]);
+  }, [active]);
   useImperativeHandle(ref, () => ({ redo: reset, ink: () => st.current.ink }), [reset]);
 
   useEffect(() => {
@@ -145,40 +148,30 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
           ctx.stroke();
         }
 
-        // 주황 점
+        // 점: 고른 잉크색을 조금 옅게 한 동그라미 (번호 없이). 잉크색을 바꾸면 점 색도 같이 바뀌어요
         const nextCp = s.tracker ? s.tracker.next : 0;
         const pulse = 1.1 * Math.sin(now / 300);
-        const DOT_R = s.numbers ? dotR(s.size) : 2.8;
+        const DOT_R = dotR(s.size);
         for (const d of dots) {
           if (d.hidden || s.current >= strokes.length) continue;
-          // 겹치는 자리: 앞 획을 다 쓰기 전에는 뒤 획의 점을 숨겨요. 앞 획을 쓰고 나면 그 자리에 뒤 번호가 나타나요
+          // 겹치는 자리: 앞 획을 다 쓰기 전에는 뒤 획의 점을 숨겨요
           if (d.under.some((u) => u.stroke >= s.current && u.d < DOT_R * 1.8)) continue;
           const now_ = d.stroke === s.current;
           const passed = d.stroke < s.current || (now_ && d.cp < nextCp);
           const target = s.active && now_ && d.cp === nextCp;
           if (target) {
-            ctx.fillStyle = "rgba(234,88,12,0.35)";
+            ctx.fillStyle = mix(s.color, 0.55);
+            ctx.globalAlpha = 0.45;
             ctx.beginPath();
             ctx.arc(d.p.x, d.p.y, DOT_R + 1.6 + pulse, 0, Math.PI * 2);
             ctx.fill();
+            ctx.globalAlpha = 1;
           }
           ctx.beginPath();
           ctx.arc(d.p.x, d.p.y, DOT_R, 0, Math.PI * 2);
-          ctx.fillStyle = target ? "#f97316" : "#ea580c";
-          ctx.strokeStyle = target ? "#c2410c" : passed ? "#9a3412" : "#7c2d12";
-          ctx.globalAlpha = !s.active ? 0.45 : d.stroke < s.current ? 0.25 : passed ? 0.55 : now_ ? 1 : 0.8;
-          ctx.lineWidth = 0.5;
+          ctx.fillStyle = mix(s.color, target ? 0.15 : 0.4);
+          ctx.globalAlpha = !s.active ? 0.45 : d.stroke < s.current ? 0.3 : passed ? 0.55 : 1;
           ctx.fill();
-          ctx.stroke();
-          if (!s.numbers) {
-            ctx.globalAlpha = 1;
-            continue;
-          }
-          ctx.fillStyle = "#fff";
-          ctx.font = `800 ${(d.label > 9 ? 1.0 : 1.25) * DOT_R}px "Pretendard Variable", "Noto Sans KR", sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(String(d.label), d.p.x, d.p.y + DOT_R * 0.06);
           ctx.globalAlpha = 1;
         }
 

@@ -5,6 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { TOPICS } from "@/data/topics";
 import { sfx } from "@/lib/audio";
 import { usePreloadImages } from "@/lib/preload";
+import { TopicLangs } from "./TopicLangs";
 
 // 카테고리 화면의 큰 그림 (태블릿 너비에서는 늘 큰 파일을 골라요)
 const BIG = TOPICS.map((t) => `/img/cat/${t.id}@2x.webp`);
@@ -44,42 +45,53 @@ export function TopicsView() {
           배우고 싶은 곳을 눌러 보세요
         </p>
 
-        {/* 카테고리 8개 */}
-        <ul className="mt-12 grid grid-cols-2 gap-x-7 gap-y-16 sm:gap-x-10">
-          {TOPICS.map((t, i) => {
-            const look = LOOK[i];
-            return (
-              <li key={t.id} className="tile-in" style={{ animationDelay: `${i * 70}ms`, marginTop: look.y }}>
-                <Link
-                  href={`/topics/${t.id}`}
-                  onClick={() => sfx.unlock()}
-                  className="topic-tile group relative block w-full"
-                  style={{ "--tilt": `${look.tilt}deg` } as React.CSSProperties}
-                >
-                  <span className="paper-card block">
-                    <span className="block overflow-hidden rounded-[14px]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/img/cat/${t.id}.webp`} srcSet={`/img/cat/${t.id}.webp 640w, /img/cat/${t.id}@2x.webp 1254w`} sizes="(max-width: 820px) 45vw, 370px" alt="" className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
-                    </span>
-                  </span>
-                  {/* 아래에 붙인 찢은 메모지 */}
-                  <span className="memo-wrap absolute inset-x-[10%] -bottom-8" style={{ rotate: `${look.memo}deg` }}>
-                    <span className="memo block font-jua" style={{ color: t.lip }}>
-                      {t.name}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className="washi absolute left-1/2 top-[-14px] h-[30px] w-[36%]"
-                    style={{ "--c": t.color, rotate: `${look.tape}deg` } as React.CSSProperties}
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <TopicGrid className="mt-12" />
       </div>
 
     </main>
+  );
+}
+
+// 홈(한 줄에 4개)에서는 카드가 작아 기울기가 덜 보여서, 좌우로 번갈아 조금 더 기울여요
+const TILT_4 = [-4, 3, -2.5, 3.5, 3, -3.5, 2.5, -3];
+
+// 카테고리 8개: 스크랩북처럼 삐뚤빼뚤 붙인 그림 카드 + 테이프 + 찢은 메모지
+// compact: 홈에서 한 줄에 4개씩 (카드가 작아져서 기울기·간격·글자를 줄여요)
+export function TopicGrid({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
+  return (
+    <ul className={`${compact ? "topic-grid-4 grid-cols-4 gap-x-[clamp(24px,3.2cqw,36px)] gap-y-[12cqw]" : "grid-cols-2 gap-x-7 gap-y-16 sm:gap-x-10"} grid ${className}`}>
+      {TOPICS.map((t, i) => {
+        const look = LOOK[i];
+        return (
+          <li key={t.id} className="tile-in" style={{ animationDelay: `${i * 70}ms`, marginTop: compact ? `${look.y * 0.1}cqw` : look.y }}>
+            <Link
+              href={`/topics/${t.id}`}
+              onClick={() => sfx.unlock()}
+              className="topic-tile group relative block w-full"
+              style={{ "--tilt": `${compact ? TILT_4[i] : look.tilt}deg` } as React.CSSProperties}
+            >
+              <span className="paper-card block">
+                <span className="block overflow-hidden rounded-[14px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/img/cat/${t.id}.webp`} srcSet={`/img/cat/${t.id}.webp 640w, /img/cat/${t.id}@2x.webp 1254w`} sizes={compact ? "(max-width: 1100px) 24vw, 260px" : "(max-width: 820px) 45vw, 370px"} alt="" className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
+                </span>
+              </span>
+              {compact && <TopicLangs id={t.id} color={t.lip} />}
+              {/* 아래에 붙인 찢은 메모지 */}
+              <span className={`memo-wrap absolute ${compact ? "inset-x-[8%] -bottom-[4cqw]" : "inset-x-[10%] -bottom-8"}`} style={{ rotate: `${look.memo}deg` }}>
+                <span className="memo block font-jua" style={{ color: t.lip }}>
+                  {t.name}
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className={`washi absolute left-1/2 w-[36%] ${compact ? "top-[-1.6cqw] h-[3.4cqw]" : "top-[-14px] h-[30px]"}`}
+                style={{ "--c": t.color, rotate: `${look.tape}deg` } as React.CSSProperties}
+              />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

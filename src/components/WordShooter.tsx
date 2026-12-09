@@ -17,6 +17,9 @@ import { ShootResult } from "./ShootResult";
 
 const GAME_SECONDS = 300;
 const FIELD_MAX = 900;
+// 새 문제의 정답은 이 시간(초) 안에 꼭 떨어지기 시작해요 (화면에 보이기까지 2초 안)
+const DUE_SEC = 1.6;
+
 // 점수: 맞히면 +20, 다른 낱말을 쏘거나 정답을 놓치면 -10 (0점 아래로는 안 내려가요)
 const HIT_POINTS = 20;
 // 숨은 난이도 (화면에 단계를 보여주지 않아요)
@@ -122,6 +125,7 @@ export function WordShooter({
     elapsed: 0,
     spawnIn: 0,
     sinceTarget: 0,
+    targetShown: false, // 이번 문제의 정답이 화면에 나왔는지
     // 새 문제가 나오면 정답 1개 + 다른 낱말 1~2개를 한 묶음으로, 서로 다른 줄에 1초 간격으로 내요
     asked: new Set<string>(), // 이번 판에 이미 낸 문제
     needWave: true,
@@ -355,6 +359,8 @@ export function WordShooter({
       }
       s.target = next;
       s.sinceTarget = 0;
+      // 새 정답이 이미 떨어지고 있으면 그걸로 충분해요
+      s.targetShown = s.items.some((it) => it.state === "fall" && it.word.ko === next.ko);
       s.needWave = true;
       s.wave = [];
       s.spawnIn = Math.min(s.spawnIn, 0.35);
@@ -380,10 +386,18 @@ export function WordShooter({
             .sort((x, y) => x[0] - y[0])
             .map(([, v]) => v);
         const n = Math.random() < 0.5 ? 2 : 3;
-        s.wave = mix([s.target, ...mix(others).slice(0, n - 1)]);
+        const rest = mix(others).slice(0, n - 1);
+        // 정답은 묶음의 첫째나 둘째로만 나와요 (다른 낱말이 먼저 나와 헷갈리게 하되, 늦지 않게)
+        const at = Math.random() < 0.5 ? 0 : 1;
+        s.wave = [...rest.slice(0, at), s.target, ...rest.slice(at)];
         s.needWave = false;
       }
-      const word: Word = s.wave.length
+      // 새 문제가 나오고 1.6초가 지나도록 정답이 안 나왔으면 바로 정답을 내요 (2초 안에 꼭 보이게)
+      const due = !s.targetShown && s.sinceTarget >= DUE_SEC;
+      if (due) s.wave = s.wave.filter((w) => w.ko !== s.target.ko);
+      const word: Word = due
+        ? s.target
+        : s.wave.length
         ? s.wave[0]
         : !targetFalling && s.sinceTarget > 6
           ? s.target // 혹시 정답이 화면에 없으면 다시 내요
@@ -411,8 +425,21 @@ export function WordShooter({
           break;
         }
       }
+      if (x < 0 && due) {
+        // 늦은 정답은 자리를 만들어서라도 내요: 정답 자리 아래로 떨어지는 다른 낱말을 사라지게 해요
+        x = s.fx0 + 14 + w / 2 + Math.random() * Math.max(1, s.fw - 28 - w);
+        for (const it of s.items) {
+          if (it.state === "fall" && it.word.ko !== s.target.ko && Math.abs(it.x - x) < (it.w + w) / 2 + 12) {
+            it.state = "fade";
+            it.t = 0;
+          }
+        }
+      }
       if (x < 0) return false;
-      if (word.ko === s.target.ko) s.sinceTarget = 0;
+      if (word.ko === s.target.ko) {
+        s.sinceTarget = 0;
+        s.targetShown = true;
+      }
       if (s.wave.length && s.wave[0].ko === word.ko) s.wave.shift();
       const speed =
         (44 + progress * 46) *
@@ -484,12 +511,13 @@ export function WordShooter({
       const progress = s.elapsed / GAME_SECONDS;
       s.spawnIn -= dt;
       const falling = s.items.filter((it) => it.state === "fall").length;
-      if (s.spawnIn <= 0 && falling < 7) {
+      const late = !s.targetShown && s.sinceTarget >= DUE_SEC;
+      if ((s.spawnIn <= 0 && falling < 7) || late) {
         const ok = spawn();
         s.spawnIn = !ok
           ? 0.25
           : g.current.wave.length
-            ? 1.0
+            ? 0.8
             : 1.35 - progress * 0.55 + Math.random() * 0.35;
       }
 

@@ -8,7 +8,7 @@ const jua = Jua({ weight: "400", subsets: ["latin"], variable: "--font-jua-face"
 const noto = Noto_Sans_KR({ subsets: ["latin"], variable: "--font-noto", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "한글살이 - 동네에서 쓰는 말을 써 봐요",
+  title: "모우한 - 모두의 한글! 우리의 한글!",
   description: "이주민 가족을 위한 생활 낱말 한글 쓰기 연습",
 };
 
