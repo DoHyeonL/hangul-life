@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { getCategory, type Word } from "@/data/words";
 import { sfx } from "@/lib/audio";
+import { pen } from "@/lib/pen";
 import { MainButton, SubButton } from "./ui";
 import { ClueText } from "./ClueText";
 import { ShootResult } from "./ShootResult";
@@ -893,6 +894,9 @@ export function WordShooter({
   const onPointerDown = (e: React.PointerEvent) => {
     if (phaseRef.current !== "play") return;
     const s = g.current;
+    pen.saw(e);
+    // 펜슬을 쓰는 기기면 손바닥 터치는 무시, 손가락으로 조종 중이면 두 번째 손가락도 무시해요
+    if (pen.isPalm(e) || (e.pointerType === "touch" && s.touchId !== null)) return;
     sfx.unlock();
     if (e.pointerType === "touch") {
       s.touchId = e.pointerId;
@@ -918,8 +922,11 @@ export function WordShooter({
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const s = g.current;
-    if (e.pointerType === "touch" && s.touchId === e.pointerId)
+    // 무시한 터치(손바닥 등)가 떨어질 때는 발사를 멈추지 않아요
+    if (e.pointerType === "touch") {
+      if (s.touchId !== e.pointerId) return;
       s.touchId = null;
+    }
     s.firing = false;
   };
 

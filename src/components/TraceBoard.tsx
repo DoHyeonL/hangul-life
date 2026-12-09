@@ -4,6 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type Ref 
 import { syllableStrokes, type Pt } from "@/lib/hangul";
 import { buildGuide, GUIDE_W, StrokeTracker } from "@/lib/grading";
 import { sfx } from "@/lib/audio";
+import { pen } from "@/lib/pen";
 
 export type InkStroke = { pts: Pt[]; color: string; width: number };
 export type TraceHandle = { redo: () => void; ink: () => InkStroke[] };
@@ -69,6 +70,7 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
     ink: [] as { pts: Pt[]; color: string; width: number }[],
     live: null as Pt[] | null,
     tracker: null as StrokeTracker | null,
+    pointerId: -1, // 지금 쓰고 있는 손가락·펜 하나만 따라가요
     current: 0,
     size: 0,
     dpr: 1,
@@ -222,6 +224,9 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = st.current;
+    pen.saw(e);
+    // 획을 쓰는 중에 닿은 다른 손가락·손바닥, 펜슬을 쓰는 기기의 손 터치는 무시해요
+    if (s.live || pen.isPalm(e)) return;
     if (!s.active || s.current >= strokes.length) return;
     sfx.unlock();
     const p = toUnits(e);
@@ -231,6 +236,7 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
       return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
+    s.pointerId = e.pointerId;
     s.tracker = tracker;
     s.live = [p];
     sfx.note();
@@ -238,7 +244,7 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
 
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = st.current;
-    if (!s.live || !s.tracker) return;
+    if (!s.live || !s.tracker || e.pointerId !== s.pointerId) return;
     const p = toUnits(e);
     const last = s.live[s.live.length - 1];
     const d = Math.hypot(p.x - last.x, p.y - last.y);
@@ -254,9 +260,9 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
     }
   };
 
-  const onUp = () => {
+  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = st.current;
-    if (!s.live || !s.tracker) return;
+    if (!s.live || !s.tracker || e.pointerId !== s.pointerId) return;
     if (s.tracker.done) {
       s.ink.push({ pts: s.live, color: s.color, width: s.width });
       s.live = null;
@@ -271,7 +277,8 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
   };
 
   // 손바닥 인식·제스처 등으로 브라우저가 터치를 끊으면 실수로 세지 않고 그 획만 지워요
-  const onCancel = () => {
+  const onCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerId !== st.current.pointerId) return;
     st.current.live = null;
     st.current.tracker = null;
   };
