@@ -25,6 +25,18 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 태블릿 손·펜슬 조작
+   - 두 번 톡 쳐서 확대되지 않게 (두 손가락으로 벌려 확대는 그대로 돼요)
+   - 길게 누르거나 펜슬로 끌 때 글자 선택·그림 저장 메뉴가 뜨지 않게 */
+html {
+  touch-action: manipulation;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 body {
   font-family: var(--font-sans);
   line-height: 1.6;
