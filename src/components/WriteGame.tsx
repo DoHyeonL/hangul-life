@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import Link from "next/link";
-import { AlarmClock, ChevronLeft, ListOrdered, Pause, RotateCcw, SkipForward } from "lucide-react";
+import { AlarmClock, ChevronLeft, Pause, RotateCcw, SkipForward } from "lucide-react";
 import { getCategory, levelOf, type Word } from "@/data/words";
 import { sfx } from "@/lib/audio";
 import {
@@ -80,7 +80,6 @@ export function WriteGame({ id }: { id: string }) {
   const [left, setLeft] = useState(GAME_SECONDS);
   const [ended, setEnded] = useState<null | { full: boolean }>(null);
   const [paused, setPaused] = useState(false);
-  const [numbers, setNumbers] = useState(true);
   const [score, setScore] = useState(0);
   const [strokesOk, setStrokesOk] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -314,7 +313,6 @@ export function WriteGame({ id }: { id: string }) {
                   }}
                   char={c}
                   active={i === syl && !celebrate}
-                  numbers={numbers}
                   ink={ink}
                   inkWidth={inkWidth}
                   onDone={onSyllableDone}
@@ -368,17 +366,6 @@ export function WriteGame({ id }: { id: string }) {
               />
             </label>
             <div className="flex items-center gap-2">
-              {/* 원본 HTML의 번호 켜기/끄기 */}
-              <button
-                type="button"
-                title="점 번호 켜기/끄기"
-                aria-pressed={numbers}
-                onClick={() => setNumbers((v) => !v)}
-                className={`flex items-center gap-1.5 rounded-xl border border-amber-300 px-4 py-2 text-sm font-bold text-amber-800 shadow-sm transition hover:bg-amber-100 active:scale-95 ${numbers ? "bg-amber-50" : "bg-amber-100"}`}
-              >
-                <ListOrdered size={16} strokeWidth={2.6} />
-                {numbers ? "번호 켜짐" : "점만 보기"}
-              </button>
               <button
                 type="button"
                 onClick={() => boardRefs.current[syl]?.redo()}

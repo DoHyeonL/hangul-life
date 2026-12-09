@@ -535,3 +535,17 @@ html[lang="zh"] .font-jua {
   .clue-word { animation: none; opacity: 1; }
 }
 
+
+/* 홈에서 한 줄에 4개씩 놓는 작은 카테고리 카드 */
+.topic-grid-4 .paper-card {
+  padding: 0.8cqw;
+  border-radius: 2cqw;
+}
+.topic-grid-4 .memo {
+  padding: 1.8cqw 0.4cqw 1.2cqw;
+  font-size: clamp(15px, 2.8cqw, 28px);
+}
+.topic-grid-4 .memo-wrap::after {
+  width: 14px;
+  height: 14px;
+}

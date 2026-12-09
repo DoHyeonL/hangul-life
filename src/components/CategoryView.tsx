@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { getCategory } from "@/data/words";
@@ -14,6 +14,7 @@ function jitter(i: number) {
 }
 
 const GAP = 16;
+const MAX_LINES = 10;
 
 // 쪽지 하나의 대략 너비: 글자 수 × 글자 크기 + 좌우 안쪽 여백
 const chipWidth = (ko: string, fs: number) => ko.length * fs * 1.02 + fs * 1.5 + GAP;
@@ -70,6 +71,33 @@ export function CategoryView({ id }: { id: string }) {
   const rowsN = boxW ? Math.max(1, Math.ceil(total / (boxW * 0.8))) : 6;
   const rows = balance(chips, widths, rowsN);
 
+  // 낱말이 많으면 화면에 보이는 10줄까지만 보여 주고, 아래쪽은 흐려지게 해요
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const s = box.style;
+    s.maxHeight = s.overflow = s.maskImage = s.webkitMaskImage = "";
+    // 화면에 실제로 그려진 줄마다 위·아래 끝을 모아요
+    const lines: { top: number; bottom: number }[] = [];
+    box.querySelectorAll("li").forEach((li) => {
+      const top = li.offsetTop;
+      const bottom = top + li.offsetHeight;
+      const line = lines.find((l) => Math.abs(l.top - top) < 24);
+      if (line) line.bottom = Math.max(line.bottom, bottom);
+      else lines.push({ top, bottom });
+    });
+    lines.sort((a, b) => a.top - b.top);
+    if (lines.length <= MAX_LINES) return;
+    // 10번째 줄 밑변부터 흐려져서, 다음 줄이 살짝 비치다 사라져요
+    const start = lines[MAX_LINES - 1].bottom + 6;
+    const next = lines[MAX_LINES];
+    const end = next.bottom;
+    const fade = `linear-gradient(to bottom, #000 ${start}px, transparent ${end}px)`;
+    s.maxHeight = `${end + 8}px`;
+    s.overflow = "hidden";
+    s.maskImage = s.webkitMaskImage = fade;
+  }, [boxW, rowsN]);
+
   return (
     <main className="min-h-dvh bg-[#f3f9ff]">
       {/* 그림: 화면 위를 가로 끝까지 가득 채워요 */}
@@ -78,7 +106,7 @@ export function CategoryView({ id }: { id: string }) {
           <img src={`/img/cat/${id}@2x.webp`} srcSet={`/img/cat/${id}.webp 640w, /img/cat/${id}@2x.webp 1254w`} sizes="100vw" alt={`${topic.name} 그림`} fetchPriority="high" className="block aspect-square w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-transparent to-[#f3f9ff]" />
           <div className="absolute inset-x-0 top-0 mx-auto flex max-w-[820px] items-center justify-between px-6 pt-6 sm:px-10">
-            <Link href="/topics" aria-label="카테고리로 돌아가기" className="round-btn">
+            <Link href="/" aria-label="처음 화면으로 돌아가기" className="round-btn">
               <ChevronLeft size={30} strokeWidth={2.8} />
             </Link>
           </div>
@@ -104,10 +132,10 @@ export function CategoryView({ id }: { id: string }) {
           {/* 놀이 고르기 */}
           <div className="mt-7 grid grid-cols-2 gap-5 sm:gap-7">
             <Link href={`/write/${id}`} onClick={() => sfx.unlock()} className="btn-toy btn-toy-sm">
-              쓰기 게임
+              한글 바르게 쓰기
             </Link>
             <Link href={`/shoot/${id}`} onClick={() => sfx.unlock()} className="btn-toy btn-toy-sm btn-toy-sky">
-              슈팅 게임
+              단어 맞추기 게임
             </Link>
           </div>
 
@@ -118,7 +146,9 @@ export function CategoryView({ id }: { id: string }) {
       {/* 이번에 나올 낱말: 화면 끝까지 닿는 찢은 종이 위에 자유롭게 흩어 놓아요 */}
       <section className="sheet-wrap mt-12 w-full">
         <div className="memo-sheet">
-          <div ref={boxRef} className="mx-auto w-full max-w-[1100px] space-y-7">
+          <div
+            ref={boxRef}
+            className="mx-auto -mt-4 w-full max-w-[1100px] space-y-7 pt-4"          >
             {rows.map((row, ri) => (
               <ul key={ri} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-6">
                 {row.map(({ w, i, fs }) => {
