@@ -11,8 +11,8 @@ export type TraceHandle = { redo: () => void; ink: () => InkStroke[] };
 // 원본 HTML 색 그대로
 const LETTER = "#717578";
 const CROSS = "rgba(148,163,184,0.55)";
-// 점 크기: 화면에서 지름 약 20px이 되게 하되, 회색 글자를 너무 덮지 않게 반지름 3.4~5 사이로 (글자 칸 100 기준, 회색 획 굵기 7.7)
-const dotR = (sizePx: number) => Math.min(5, Math.max(3.4, 10 / (sizePx / 100)));
+// 점 크기: 회색 글자 획(굵기 7.7, 반지름 3.85) 밖으로 튀어나오지 않게 반지름 3.3으로 (글자 칸 100 기준). 다음 점의 번짐도 3.8을 넘지 않아요
+const DOT_R = 3.3;
 
 type Props = {
   char: string;
@@ -150,8 +150,7 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
 
         // 점: 고른 잉크색을 조금 옅게 한 동그라미 (번호 없이). 잉크색을 바꾸면 점 색도 같이 바뀌어요
         const nextCp = s.tracker ? s.tracker.next : 0;
-        const pulse = 1.1 * Math.sin(now / 300);
-        const DOT_R = dotR(s.size);
+        const pulse = 0.3 * Math.sin(now / 300);
         for (const d of dots) {
           if (d.hidden || s.current >= strokes.length) continue;
           // 겹치는 자리: 앞 획을 다 쓰기 전에는 뒤 획의 점을 숨겨요
@@ -163,7 +162,7 @@ export function TraceBoard({ char, ink, inkWidth, onDone, onStroke, onMistake, a
             ctx.fillStyle = mix(s.color, 0.55);
             ctx.globalAlpha = 0.45;
             ctx.beginPath();
-            ctx.arc(d.p.x, d.p.y, DOT_R + 1.6 + pulse, 0, Math.PI * 2);
+            ctx.arc(d.p.x, d.p.y, DOT_R + 0.2 + pulse, 0, Math.PI * 2);
             ctx.fill();
             ctx.globalAlpha = 1;
           }
